@@ -139,6 +139,20 @@ trace = nutpie.sample(
 )
 ```
 
+### `"stan_diag"`
+
+Stan's `diag_e` estimator on nutpie's adaptation schedule. The mass matrix
+starts at the identity, and at each update it is set to the regularized sample
+variance of all draws in the current window,
+`n / (n + 5) * var + 1e-3 * 5 / (n + 5)`. Gradients are not used.
+
+```python
+trace = nutpie.sample(
+    model,
+    adaptation="stan_diag"
+)
+```
+
 ### `"low_rank"`
 
 For models with strong parameter correlations you can enable a low-rank

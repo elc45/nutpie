@@ -2426,8 +2426,6 @@ dependencies = [
 [[package]]
 name = "nuts-derive"
 version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8cce587b5f36bc6bfa54cbf2eaf31fe5a5e0d73e96d31fde5de87a701689363"
 dependencies = [
  "nuts-storable",
  "proc-macro2",
@@ -2438,8 +2436,6 @@ dependencies = [
 [[package]]
 name = "nuts-rs"
 version = "0.19.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d17537202afd6af270f0446c9ba4964b49bf4630cf7bc1b6db8bfee48ea47aa8"
 dependencies = [
  "anyhow",
  "arrow",
@@ -2463,8 +2459,6 @@ dependencies = [
 [[package]]
 name = "nuts-storable"
 version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9257959045c9682c06b3f993215f1b2896bf276a1fcf39f83ac0755a904dc0d"
 
 [[package]]
 name = "object_store"

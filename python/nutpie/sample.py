@@ -854,7 +854,7 @@ def sample(
     seed: int | None = None,
     save_warmup: bool = True,
     progress_bar: bool = True,
-    adaptation: Literal["diag", "draw_diag", "low_rank", "flow"] = "diag",
+    adaptation: Literal["diag", "draw_diag", "stan_diag", "low_rank", "flow"] = "diag",
     init_mean: np.ndarray | None = None,
     return_raw_trace: bool = False,
     progress_callback: Any | None = None,
@@ -877,7 +877,7 @@ def sample(
     seed: int | None = None,
     save_warmup: bool = True,
     progress_bar: bool = True,
-    adaptation: Literal["diag", "draw_diag", "low_rank", "flow"] = "diag",
+    adaptation: Literal["diag", "draw_diag", "stan_diag", "low_rank", "flow"] = "diag",
     init_mean: np.ndarray | None = None,
     return_raw_trace: bool = False,
     blocking: Literal[True],
@@ -902,7 +902,7 @@ def sample(
     seed: int | None = None,
     save_warmup: bool = True,
     progress_bar: bool = True,
-    adaptation: Literal["diag", "draw_diag", "low_rank", "flow"] = "diag",
+    adaptation: Literal["diag", "draw_diag", "stan_diag", "low_rank", "flow"] = "diag",
     init_mean: np.ndarray | None = None,
     return_raw_trace: bool = False,
     blocking: Literal[False],
@@ -927,7 +927,7 @@ def sample(
     seed: int | None = None,
     save_warmup: bool = True,
     progress_bar: bool = True,
-    adaptation: Literal["diag", "draw_diag", "low_rank", "flow"] = "diag",
+    adaptation: Literal["diag", "draw_diag", "stan_diag", "low_rank", "flow"] = "diag",
     init_mean: np.ndarray | None = None,
     return_raw_trace: bool = False,
     progress_callback: Any | None = None,
@@ -950,7 +950,7 @@ def sample(
     save_warmup: bool = True,
     progress_bar: bool = True,
     sampler: Literal["nuts", "mclmc"] = "nuts",
-    adaptation: Literal["diag", "draw_diag", "low_rank", "flow"] = "diag",
+    adaptation: Literal["diag", "draw_diag", "stan_diag", "low_rank", "flow"] = "diag",
     init_mean: np.ndarray | None = None,
     return_raw_trace: bool = False,
     blocking: bool = True,
@@ -1057,6 +1057,11 @@ def sample(
           variance only, similar to the adaptation in Stan and PyMC.
           Usually less efficient, but occasionally produces a higher
           total number of effective samples.
+        - ``"stan_diag"``: Stan's ``diag_e`` estimator: the mass matrix
+          starts at the identity and is set to the regularized sample
+          variance of all draws in the window,
+          ``n / (n + 5) * var + 1e-3 * 5 / (n + 5)``. Gradients are not
+          used. The adaptation schedule is nutpie's, not Stan's.
         - ``"low_rank"``: Low-rank modified diagonal mass matrix that
           can adapt to some posterior correlations. *Experimental.*
         - ``"flow"``: Normalizing-flow reparameterisation during
@@ -1138,7 +1143,7 @@ def sample(
                 )
                 if adaptation == "diag":
                     _AdaptationLiteral = Literal[
-                        "diag", "draw_diag", "low_rank", "flow"
+                        "diag", "draw_diag", "stan_diag", "low_rank", "flow"
                     ]
                     assert _new_adaptation in get_args(_AdaptationLiteral)
                     adaptation = cast(_AdaptationLiteral, _new_adaptation)
@@ -1162,28 +1167,32 @@ def sample(
             settings = _lib.PyNutsSettings.LowRank(seed)
         elif adaptation == "flow":
             settings = _lib.PyNutsSettings.Flow(seed)
-        elif adaptation in ("diag", "draw_diag"):
+        elif adaptation in ("diag", "draw_diag", "stan_diag"):
             settings = _lib.PyNutsSettings.Diag(seed)
             if adaptation == "draw_diag" or _use_grad_based is False:
                 settings.use_grad_based_mass_matrix = False
+            if adaptation == "stan_diag":
+                settings.use_stan_mass_matrix = True
         else:
             raise ValueError(
                 f"Unknown adaptation strategy '{adaptation}'. "
-                f"Expected one of: 'diag', 'draw_diag', 'low_rank', 'flow'."
+                f"Expected one of: 'diag', 'draw_diag', 'stan_diag', 'low_rank', 'flow'."
             )
     elif sampler == "mclmc":
         if adaptation == "low_rank":
             settings = _lib.PyMclmcSettings.LowRank(seed)
         elif adaptation == "flow":
             settings = _lib.PyMclmcSettings.Flow(seed)
-        elif adaptation in ("diag", "draw_diag"):
+        elif adaptation in ("diag", "draw_diag", "stan_diag"):
             settings = _lib.PyMclmcSettings.Diag(seed)
             if adaptation == "draw_diag" or _use_grad_based is False:
                 settings.use_grad_based_mass_matrix = False
+            if adaptation == "stan_diag":
+                settings.use_stan_mass_matrix = True
         else:
             raise ValueError(
                 f"Unknown adaptation strategy '{adaptation}'. "
-                f"Expected one of: 'diag', 'draw_diag', 'low_rank', 'flow'."
+                f"Expected one of: 'diag', 'draw_diag', 'stan_diag', 'low_rank', 'flow'."
             )
     else:
         raise ValueError(

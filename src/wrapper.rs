@@ -321,6 +321,18 @@ macro_rules! try_shared_euclidean_adapt_update {
                 );
                 true
             }
+            "use_stan_mass_matrix" => {
+                let value: bool = $value.extract()?;
+                with_diag_settings_mut!(
+                    $self,
+                    $enum_name,
+                    "use_stan_mass_matrix",
+                    settings => {
+                        settings.adapt_options.mass_matrix_options.use_stan_estimate = value;
+                    }
+                );
+                true
+            }
             "mass_matrix_switch_freq" => {
                 let value: u64 = $value.extract()?;
                 with_diag_or_low_rank_settings_mut!(
