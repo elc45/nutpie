@@ -626,8 +626,8 @@ impl PyNutsSettings {
             "walnuts" => {
                 let value: bool = value.extract()?;
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts = if value {
-                        Some(settings.walnuts.unwrap_or_default())
+                    settings.adapt_options.walnuts = if value {
+                        Some(settings.adapt_options.walnuts.unwrap_or_default())
                     } else {
                         None
                     };
@@ -636,19 +636,19 @@ impl PyNutsSettings {
             "walnuts_max_step_halvings" => {
                 let value: u64 = value.extract()?;
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts.get_or_insert_default().max_step_halvings = value;
+                    settings.adapt_options.walnuts.get_or_insert_default().max_step_halvings = value;
                 });
             }
             "walnuts_max_error" => {
                 let value: f64 = value.extract()?;
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts.get_or_insert_default().max_error = value;
+                    settings.adapt_options.walnuts.get_or_insert_default().max_energy_error = value;
                 });
             }
             "walnuts_min_micro_steps" => {
                 let value: u64 = value.extract()?;
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts.get_or_insert_default().min_micro_steps = value;
+                    settings.adapt_options.walnuts.get_or_insert_default().min_micro_steps = value;
                 });
             }
             "walnuts_energy_criterion" => {
@@ -664,7 +664,7 @@ impl PyNutsSettings {
                     }
                 };
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts.get_or_insert_default().energy_criterion = value;
+                    settings.adapt_options.walnuts.get_or_insert_default().energy_criterion = value;
                 });
             }
             _ => {
@@ -678,7 +678,7 @@ impl PyNutsSettings {
                                 set_all_settings_field!(
                                     self,
                                     NutsSettingsKind,
-                                    trajectory_kind = KineticEnergyKind::Microcanonical
+                                    adapt_options.trajectory_kind = KineticEnergyKind::Microcanonical
                                 );
                             }
                         }
@@ -688,7 +688,7 @@ impl PyNutsSettings {
                                 set_all_settings_field!(
                                     self,
                                     NutsSettingsKind,
-                                    trajectory_kind = KineticEnergyKind::ExactNormal
+                                    adapt_options.trajectory_kind = KineticEnergyKind::ExactNormal
                                 );
                             }
                         }
