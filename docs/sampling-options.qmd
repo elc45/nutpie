@@ -174,6 +174,26 @@ trace = nutpie.sample(
 )
 ```
 
+### Warmup schedule
+
+The `"diag"` and `"low_rank"` adaptations follow Stan's warmup schedule. The
+first `init_buffer` draws and the last `term_buffer` draws only adapt the step
+size. In between, the mass matrix is estimated in a series of windows, starting
+with `base_window` draws and doubling in size, where the last window is extended
+to fill the remaining draws. At the end of each window the mass matrix is set
+from the draws of that window, and the step size adaptation restarts. If the
+warmup is shorter than `init_buffer + base_window + term_buffer`, the buffers
+are set to 15% and 10% of the warmup draws, with a single window in between.
+
+```python
+trace = nutpie.sample(
+    model,
+    init_buffer=75,  # defaults, as in Stan
+    term_buffer=50,
+    base_window=25,
+)
+```
+
 ## Zarr Storage (Experimental)
 
 Nutpie includes experimental support for writing traces directly to zarr storage, which can be useful for large traces that don't fit in memory or for distributed storage scenarios. The zarr format provides efficient, chunked, compressed storage for multi-dimensional arrays.

@@ -241,27 +241,48 @@ macro_rules! try_shared_euclidean_adapt_update {
         match $name {
             "window_switch_freq" => {
                 let value: u64 = $value.extract()?;
-                match &mut $self.inner {
-                    $enum_name::Diag(settings) => {
-                        settings.adapt_options.mass_matrix_switch_freq = value
+                with_flow_settings_mut!(
+                    $self,
+                    $enum_name,
+                    "window_switch_freq",
+                    settings => {
+                        settings.adapt_options.transform_update_freq = value;
                     }
-                    $enum_name::LowRank(settings) => {
-                        settings.adapt_options.mass_matrix_switch_freq = value
-                    }
-                    $enum_name::Flow(settings) => {
-                        settings.adapt_options.transform_update_freq = value
-                    }
-                }
+                );
                 true
             }
-            "early_window_switch_freq" => {
+            "init_buffer" => {
                 let value: u64 = $value.extract()?;
                 with_diag_or_low_rank_settings_mut!(
                     $self,
                     $enum_name,
-                    "early_window_switch_freq",
+                    "init_buffer",
                     settings => {
-                        settings.adapt_options.early_mass_matrix_switch_freq = value;
+                        settings.adapt_options.init_buffer = value;
+                    }
+                );
+                true
+            }
+            "term_buffer" => {
+                let value: u64 = $value.extract()?;
+                with_diag_or_low_rank_settings_mut!(
+                    $self,
+                    $enum_name,
+                    "term_buffer",
+                    settings => {
+                        settings.adapt_options.term_buffer = value;
+                    }
+                );
+                true
+            }
+            "base_window" => {
+                let value: u64 = $value.extract()?;
+                with_diag_or_low_rank_settings_mut!(
+                    $self,
+                    $enum_name,
+                    "base_window",
+                    settings => {
+                        settings.adapt_options.base_window = value;
                     }
                 );
                 true
@@ -317,18 +338,6 @@ macro_rules! try_shared_euclidean_adapt_update {
                     "use_grad_based_mass_matrix",
                     settings => {
                         settings.adapt_options.mass_matrix_options.use_grad_based_estimate = value;
-                    }
-                );
-                true
-            }
-            "mass_matrix_switch_freq" => {
-                let value: u64 = $value.extract()?;
-                with_diag_or_low_rank_settings_mut!(
-                    $self,
-                    $enum_name,
-                    "mass_matrix_switch_freq",
-                    settings => {
-                        settings.adapt_options.mass_matrix_switch_freq = value;
                     }
                 );
                 true
@@ -614,8 +623,8 @@ impl PyNutsSettings {
             "walnuts" => {
                 let value: bool = value.extract()?;
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts = if value {
-                        Some(settings.walnuts.unwrap_or_default())
+                    settings.adapt_options.walnuts = if value {
+                        Some(settings.adapt_options.walnuts.unwrap_or_default())
                     } else {
                         None
                     };
@@ -624,19 +633,19 @@ impl PyNutsSettings {
             "walnuts_max_step_halvings" => {
                 let value: u64 = value.extract()?;
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts.get_or_insert_default().max_step_halvings = value;
+                    settings.adapt_options.walnuts.get_or_insert_default().max_step_halvings = value;
                 });
             }
             "walnuts_max_error" => {
                 let value: f64 = value.extract()?;
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts.get_or_insert_default().max_error = value;
+                    settings.adapt_options.walnuts.get_or_insert_default().max_energy_error = value;
                 });
             }
             "walnuts_min_micro_steps" => {
                 let value: u64 = value.extract()?;
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts.get_or_insert_default().min_micro_steps = value;
+                    settings.adapt_options.walnuts.get_or_insert_default().min_micro_steps = value;
                 });
             }
             "walnuts_energy_criterion" => {
@@ -652,7 +661,7 @@ impl PyNutsSettings {
                     }
                 };
                 with_all_settings_mut!(self, NutsSettingsKind, settings => {
-                    settings.walnuts.get_or_insert_default().energy_criterion = value;
+                    settings.adapt_options.walnuts.get_or_insert_default().energy_criterion = value;
                 });
             }
             _ => {
@@ -666,7 +675,7 @@ impl PyNutsSettings {
                                 set_all_settings_field!(
                                     self,
                                     NutsSettingsKind,
-                                    trajectory_kind = KineticEnergyKind::Microcanonical
+                                    adapt_options.trajectory_kind = KineticEnergyKind::Microcanonical
                                 );
                             }
                         }
@@ -676,7 +685,7 @@ impl PyNutsSettings {
                                 set_all_settings_field!(
                                     self,
                                     NutsSettingsKind,
-                                    trajectory_kind = KineticEnergyKind::ExactNormal
+                                    adapt_options.trajectory_kind = KineticEnergyKind::ExactNormal
                                 );
                             }
                         }
