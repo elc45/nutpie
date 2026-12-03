@@ -113,12 +113,19 @@ Nutpie offers several strategies for adapting the mass matrix, which determines
 how the sampler navigates the parameter space.
 
 The adaptation strategy is controlled by the `adaptation` argument, which
-accepts one of four values:
+accepts one of four values.
+
+On this branch, `nutpie.sample` is Stan's diagonal sampler except for the
+initial point. Warmup uses Stan's windowed schedule, and the default diagonal
+mass matrix is Stan's `diag_e` estimator. Chains still start from nutpie's
+standard normal draw on the unconstrained space.
 
 ### `"diag"` (default)
 
-The default strategy. Nutpie estimates a diagonal mass matrix from both draw
-variance and gradient variance. This is usually the most efficient choice.
+Stan's `diag_e` estimator. The mass matrix starts at the identity and is set
+to the regularized sample variance of the draws in the current window,
+`n / (n + 5) * var + 1e-3 * 5 / (n + 5)`. Gradients are not used.
+`adaptation="stan_diag"` is the same thing.
 
 ```python
 trace = nutpie.sample(model)
@@ -128,8 +135,8 @@ trace = nutpie.sample(model, adaptation="diag")
 
 ### `"draw_diag"`
 
-A diagonal mass matrix estimated from draw variance only, similar to the
-adaptation used in Stan and PyMC. This will usually result in less efficient
+A diagonal mass matrix estimated from draw variance only, without Stan's
+regularization toward `1e-3`. This will usually result in less efficient
 sampling, but the total number of effective samples is occasionally higher.
 
 ```python

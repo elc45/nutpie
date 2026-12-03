@@ -342,6 +342,18 @@ macro_rules! try_shared_euclidean_adapt_update {
                 );
                 true
             }
+            "use_stan_mass_matrix" => {
+                let value: bool = $value.extract()?;
+                with_diag_settings_mut!(
+                    $self,
+                    $enum_name,
+                    "use_stan_mass_matrix",
+                    settings => {
+                        settings.adapt_options.mass_matrix_options.use_stan_estimate = value;
+                    }
+                );
+                true
+            }
             "mass_matrix_eigval_cutoff" => {
                 let value: Option<f64> = $value.extract()?;
                 if let Some(value) = value {
