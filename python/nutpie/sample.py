@@ -1050,13 +1050,14 @@ def sample(
     adaptation: str, default="diag"
         The mass matrix adaptation strategy to use. One of:
 
-        - ``"diag"`` (default): Stan's ``diag_e`` estimator. The mass
-          matrix starts at the identity and is the regularized sample
-          variance of the draws in the window,
+        - ``"diag"`` (default): Stan's ``diag_e`` estimator. After nutpie's
+          gradient initialization, the mass matrix is the regularized
+          sample variance of the draws in the window,
           ``n / (n + 5) * var + 1e-3 * 5 / (n + 5)``. Gradients are not
-          used. ``"stan_diag"`` is the same setting. Combined with this
-          branch's windowed warmup, a default ``sample`` call is Stan's
-          diagonal sampler. Initial points stay nutpie's standard normal.
+          used for those updates. ``"stan_diag"`` is the same setting.
+          Combined with this branch's windowed warmup, a default
+          ``sample`` call is Stan's diagonal sampler except that the
+          metric starts from the gradient at the initial point.
         - ``"draw_diag"``: Diagonal mass matrix estimated from draw
           variance only, without Stan's regularization. Usually less
           efficient, but occasionally produces a higher total number of

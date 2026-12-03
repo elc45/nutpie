@@ -115,17 +115,17 @@ how the sampler navigates the parameter space.
 The adaptation strategy is controlled by the `adaptation` argument, which
 accepts one of four values.
 
-On this branch, `nutpie.sample` is Stan's diagonal sampler except for the
-initial point. Warmup uses Stan's windowed schedule, and the default diagonal
-mass matrix is Stan's `diag_e` estimator. Chains still start from nutpie's
-standard normal draw on the unconstrained space.
+On this branch, warmup uses Stan's windowed schedule and the default
+diagonal mass matrix is Stan's `diag_e` estimator. The metric still starts
+the way nutpie starts it, from the gradient at the initial point, rather
+than from the identity.
 
 ### `"diag"` (default)
 
-Stan's `diag_e` estimator. The mass matrix starts at the identity and is set
-to the regularized sample variance of the draws in the current window,
-`n / (n + 5) * var + 1e-3 * 5 / (n + 5)`. Gradients are not used.
-`adaptation="stan_diag"` is the same thing.
+Stan's `diag_e` estimator. After nutpie's gradient initialization, the mass
+matrix is set to the regularized sample variance of the draws in the current
+window, `n / (n + 5) * var + 1e-3 * 5 / (n + 5)`. Gradients are not used for
+those updates. `adaptation="stan_diag"` is the same thing.
 
 ```python
 trace = nutpie.sample(model)
